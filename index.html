@@ -1,32 +1,59 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WarmBridge · Delhi</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c35;font:15px/1.5 system-ui}header{background:white;border-bottom:1px solid #dedfd6}main,nav{width:min(1120px,92%);margin:auto}nav,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{padding:19px 0}strong{font-size:21px;letter-spacing:-1px}strong i{color:#e65930}button,input,select{font:inherit;border:1px solid #d9dfda;border-radius:10px;padding:10px 14px;background:white;color:inherit;max-width:100%}button{cursor:pointer;font-weight:650;font-size:14px}button:hover{filter:brightness(.93)}.primary{background:#154b40;color:white;border:none}.hot{background:#ffbc78;border:none;color:#342313}.hero{background:#103f36;color:white;border-radius:22px;padding:32px;margin:28px 0 18px;position:relative;overflow:hidden}.hero svg{position:absolute;right:0;bottom:0;width:42%;height:100%;pointer-events:none}.hero>div{position:relative}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-2px;margin:6px 0 18px}small,label{font-weight:650;font-size:12px;letter-spacing:.6px}.hero small{color:#ffcd9d}.stats,.grid{display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}article,section,dialog{background:white;border:1px solid #e0e3dc;border-radius:18px;padding:21px}article b{display:block;font-size:32px}article:nth-child(4){background:#def1e5}.grid{grid-template-columns:1.45fr 1fr;align-items:start;margin:20px 0}section{margin-bottom:16px}h2{margin:0 0 10px;letter-spacing:-.6px;font-size:20px}h3{font-size:16px;margin:6px 0}.entry{border-top:1px solid #e9ebe5;padding:16px 0}p{margin:5px 0;color:#526c65}.tag{background:#fff0df;color:#9c421d;padding:4px 8px;border-radius:6px}dialog{color:inherit;width:min(420px,94%)}dialog::backdrop{background:#09282088}label{display:block;margin:14px 0}input:not([type=checkbox]),select{display:block;width:100%;margin-top:6px}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#193d35;color:white;padding:14px;border-radius:12px;z-index:3}#notice:empty{display:none}button:disabled{opacity:.55;cursor:default}section{overflow-wrap:anywhere}@media(max-width:760px){.grid{display:block}.stats{grid-template-columns:1fr 1fr}.hero svg{display:none}.hero{padding:20px}article{padding:14px}}
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c35;font:15px/1.5 system-ui}header{background:white;border-bottom:1px solid #dedfd6}main,nav{width:min(1120px,92%);margin:auto}nav,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{padding:19px 0}strong{font-size:21px;letter-spacing:-1px}strong i{color:#e65930}button,input,select{font:inherit;border:1px solid #d9dfda;border-radius:10px;padding:10px 14px;background:white;color:inherit;max-width:100%}button{cursor:pointer;font-weight:650;font-size:14px}button:hover{filter:brightness(.93)}.primary{background:#154b40;color:white;border:none}.hot{background:#ffbc78;border:none;color:#342313}.hero{background:#103f36;color:white;border-radius:22px;padding:32px;margin:28px 0 18px;position:relative;overflow:hidden}.hero svg{position:absolute;right:0;bottom:0;width:42%;height:100%;pointer-events:none}.hero>div{position:relative}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-2px;margin:6px 0 18px}small,label{font-weight:650;font-size:12px;letter-spacing:.6px}.hero button:not(.hot){color:#153c35}.hero small{color:#ffcd9d}.stats,.grid{display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}article,section,dialog{background:white;border:1px solid #e0e3dc;border-radius:18px;padding:21px}article b{display:block;font-size:32px}article:nth-child(4){background:#def1e5}.grid{grid-template-columns:1.45fr 1fr;align-items:start;margin:20px 0}section{margin-bottom:16px}h2{margin:0 0 10px;letter-spacing:-.6px;font-size:20px}h3{font-size:16px;margin:6px 0}.entry{border-top:1px solid #e9ebe5;padding:16px 0}p{margin:5px 0;color:#526c65}.tag{background:#fff0df;color:#9c421d;padding:4px 8px;border-radius:6px}dialog{color:inherit;width:min(420px,94%)}dialog::backdrop{background:#09282088}label{display:block;margin:14px 0}input:not([type=checkbox]),select{display:block;width:100%;margin-top:6px}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#193d35;color:white;padding:14px;border-radius:12px;z-index:3}#notice:empty{display:none}button:disabled{opacity:.55;cursor:default}section{overflow-wrap:anywhere}@media(max-width:760px){.grid{display:block}.stats{grid-template-columns:1fr 1fr}.hero svg{display:none}.hero{padding:20px}article{padding:14px}}
+
+body{background:#f4f5ef}main{padding-bottom:42px}.hero{margin-top:18px}.hero h1{line-height:1.15}.grid{grid-template-columns:1.1fr 1fr}
+#login{max-width:440px;margin:8vh auto;padding:32px;box-shadow:0 15px 70px #133f3510}
+#login h1{font-size:34px}#login button{width:100%}
+#map{background:#deeadc;border-radius:15px;position:relative;overflow:hidden;height:265px;margin:12px 0}
+#map svg{position:absolute;width:100%;height:100%}#map button{position:absolute;transform:translate(-50%,-50%);font-size:12px;border:2px solid white;box-shadow:0 3px 9px #16362b26;padding:6px 9px}
+#map button.active{background:#ffb779}.stats article{border-top:4px solid #73a28e}.stats article:nth-child(3){border-color:#eb9552}
+body[data-role=donor] .grid,body[data-role=shelter] .grid{display:block}
+body[data-role=donor] #runs,body[data-role=shelter] #runs,body[data-role=donor] #activity{display:none}
+@media(max-width:760px){#map{height:235px}.hero h1{font-size:29px}nav strong{font-size:18px}}
 </style>
-<header><nav><strong><i>♥</i> WarmBridge</strong><div class="actions"><small id="status">Connecting…</small><button onclick="resetDemo()">Reset demo</button></div></nav></header>
-<main><div class="hero"><svg viewBox="0 0 450 210" aria-hidden="true"><circle cx="322" cy="95" r="75" fill="#ffbe7d"/><path fill="#327968" d="M0 190Q150 20 290 150T500 80V240H0"/><path stroke="#e0f2d4" stroke-width="6" fill="none" d="M45 165Q240 -75 435 165M45 165H435M125 165V91M185 165V55M245 165V46M305 165V58M365 165V96"/><path fill="#1c594d" d="M0 220Q170 142 280 184T480 150V240H0"/></svg><div><small>DELHI  /  WINTER RELIEF  ·  DEMO DATA</small><h1>Dispatch board</h1><div class="actions"><button class="hot" onclick="openForm('donate')">+ Add donation</button><button onclick="openForm('request')">Request supplies</button></div></div></div>
+<header><nav><strong><i>♥</i> WarmBridge</strong><div class="actions"><small id="status">Connecting…</small><button id="reset" hidden onclick="resetDemo()">Reset demo</button></div><button hidden id="out" onclick="sessionStorage.removeItem('wb');location.reload()">Sign out</button></nav></header>
+<section id="login"><small>DELHI / WINTER RELIEF</small><h1>Welcome back</h1><p>Coordinate winter supplies across Delhi.</p><form id="signin"><label>Account<select id="role"><option value="coordinator">Coordinator</option><option value="volunteer">Volunteer</option><option value="donor">Donor</option><option value="shelter">Shelter network</option></select></label><label>Password<input type="password" id="pass" required autocomplete="current-password"></label><button class="primary">Sign in</button></form><!--local--><p>Local demo passwords</p><small>Coordinator · bridge1<br>Volunteer · drive1<br>Donor · give1<br>Shelter · care1</small><!--end--></section><main hidden id="app"><div class="hero"><svg viewBox="0 0 450 210" aria-hidden="true"><circle cx="322" cy="95" r="75" fill="#ffbe7d"/><path fill="#327968" d="M0 190Q150 20 290 150T500 80V240H0"/><path stroke="#e0f2d4" stroke-width="6" fill="none" d="M45 165Q240 -75 435 165M45 165H435M125 165V91M185 165V55M245 165V46M305 165V58M365 165V96"/><path fill="#1c594d" d="M0 220Q170 142 280 184T480 150V240H0"/></svg><div><small>DELHI  /  WINTER RELIEF  ·  DEMO DATA</small><h1 id="heading">Dispatch board</h1><div class="actions"><button class="hot" onclick="openForm('donate')">+ Add donation</button><button onclick="openForm('request')">Request supplies</button></div></div></div>
 <div id="board">Loading shared inventory…</div></main>
 <dialog id="modal"><form id="edit"></form></dialog><div role="status" id="notice"></div>
 <script>
 const $=id=>document.getElementById(id),sum=a=>a.reduce((x,y)=>x+y,0),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-let s,timer,busy=false
+let s,timer,selected=0
+let credentials=JSON.parse(sessionStorage.getItem('wb')||'null')
+$('signin').onsubmit=e=>{e.preventDefault();credentials={'x-role':$('role').value,'x-pass':$('pass').value};sync()}
+function route(){
+ const points=[[75,28],[43,20],[68,78]]
+ const r=s.requests[selected]||s.requests[0],p=points[selected]||points[0]
+ return '<section><div class="row"><h2>Delivery map</h2><small>SCHEMATIC · DELHI</small></div><div id="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path stroke="white" stroke-width="3" fill="none" d="M0 12L100 76M10 100L70 0M0 73L95 10M20 0L75 100M0 93L100 60M5 0L20 100"/><path stroke="#97ccde" stroke-width="6" fill="none" d="M90 0Q55 50 94 100"/><path stroke="#135749" stroke-width="1.3" stroke-dasharray="3 2" fill="none" d="M20 62L43 54L'+p.join(' ')+'"/></svg><button class="primary" style="left:20%;top:62%" onclick="document.getElementById(&quot;depot&quot;).scrollIntoView()">Depot</button>'+points.map(([x,y],i)=>'<button class="'+(selected===i?'active':'')+'" style="left:'+x+'%;top:'+y+'%" onclick="selected='+i+';render()">'+['Yamuna','Kashmere','Sarai'][i]+'</button>').join('')+'</div><b>'+esc(r.name)+'</b><p>'+r.need+' '+s.items[r.item]+' unassigned · '+(r.urgent?'Urgent':'Standard')+'</p><small>Sample stops only · Select a shelter to inspect</small></section>'
+}
 function toast(x){$('notice').textContent=x;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',4500)}
 function render(){
+ const role=credentials['x-role'],admin=role==='coordinator'
+ $('app').hidden=false;$('login').hidden=true;$('out').hidden=false;$('reset').hidden=!admin
+ document.body.dataset.role=role
+ $('heading').textContent={coordinator:'Dispatch board',volunteer:'Volunteer pickups',donor:'Donation centre',shelter:'Shelter requests'}[role]
+ document.querySelector('.hero .hot').hidden=!admin&&role!=='donor'
+ document.querySelector('.hero .actions button:last-child').hidden=!admin&&role!=='shelter'
  const reserved=id=>sum(s.jobs.filter(j=>j.target===id).map(j=>j.qty))
  const stats=[['At depot',sum(s.stock)],['Reserved',sum(s.jobs.map(j=>j.qty))],['Unassigned need',sum(s.requests.map(r=>r.need))],['Delivered',sum(s.delivered)]]
  $('board').innerHTML='<div class="stats">'+stats.map(([k,v])=>'<article>'+k+'<b>'+v+'</b></article>').join('')+'</div><div class="grid"><div><section><h2>Shelter queue</h2><p>Urgent requests first, then oldest first.</p>'+
  s.plan.map(r=>'<div class="entry"><div class="row"><h3>'+esc(r.name)+'</h3>'+(r.urgent&&r.need?'<small class="tag">URGENT</small>':'')+'</div><p>'+s.items[r.item]+' · '+r.need+' unassigned · '+reserved(r.id)+' reserved</p><div class="actions">'+(r.qty?'<button class="primary" onclick="openForm(\'claim\','+r.id+')">Claim '+r.qty+'</button>':r.need?'Awaiting stock':reserved(r.id)?'Assigned':'Fulfilled')+'<button onclick="openForm(\'revise\','+r.id+')">Edit need</button></div></div>').join('')+
- '</section><section><h2>Activity</h2>'+s.log.map(x=>'<p class="entry">'+esc(x)+'</p>').join('')+'</section></div><div><section><h2>Volunteer runs</h2>'+
+ '</section><section id="activity"><h2>Activity</h2>'+s.log.map(x=>'<p class="entry">'+esc(x)+'</p>').join('')+'</section></div><div>'+route()+'<section id="runs"><h2>Volunteer runs</h2>'+
  (s.jobs.map(j=>'<div class="entry"><b>'+esc(j.owner)+' → '+esc(s.requests[j.target].name)+'</b><p>'+j.qty+' '+s.items[s.requests[j.target].item]+'</p><div class="actions"><button class="primary" onclick="act(\'deliver\',\''+j.id+'\')">Confirm delivery</button><button onclick="act(\'cancel\',\''+j.id+'\')">Release</button></div></div>').join('')||'<p>Claim a pickup from the shelter queue to start a run.</p>')+
- '</section><section><h2>Central depot</h2>'+s.items.map((x,i)=>'<div class="row entry">'+x+'<b>'+s.stock[i]+'</b></div>').join('')+'</section></div></div>'
+ '</section><section id="depot"><h2>Central depot</h2>'+s.items.map((x,i)=>'<div class="row entry">'+x+'<b>'+s.stock[i]+'</b></div>').join('')+'</section></div></div>'
+ for(const b of document.querySelectorAll('.entry button')){
+ if(b.textContent.startsWith('Claim'))b.hidden=!admin&&role!=='volunteer'
+ if(b.textContent==='Edit need')b.hidden=!admin&&role!=='shelter'
+ }
 }
-async function sync(a){
+async function sync(a){if(!credentials)return;
  try{
- const res=await fetch('/api',a?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)}:{cache:'no-store'})
+ const res=await fetch('/api',a?{method:'POST',headers:{...credentials,'Content-Type':'application/json'},body:JSON.stringify(a)}:{headers:credentials,cache:'no-store'})
  const data=await res.json()
- if(!res.ok){toast(data.error||'Update failed');return sync()}
+ if(res.status===401){credentials=null;sessionStorage.removeItem('wb');$('login').hidden=false;$('app').hidden=true;s=null;return toast(data.error)};sessionStorage.setItem('wb',JSON.stringify(credentials));if(!res.ok){toast(data.error||'Update failed');return sync()}
  if(!s||data.version>s.version){s=data;render()}
  $('status').textContent='● Connected · v'+s.version
- if(a)toast(data.log[0]||'Demo restored')
+ if(a)toast(res.headers.get('x-email')?'Saved, but email failed':data.log[0]||'Demo restored')
  }catch{$('status').textContent='Offline · retrying';toast('Cannot verify changes. Check connection.')}
 }
 function act(type,id){sync({type,id,version:s.version})}
@@ -36,7 +63,7 @@ function openForm(type,id){
  const version=s.version,r=s.requests[id],claim=type==='claim',req=type==='request',rev=type==='revise'
  $('edit').innerHTML='<h2>'+({claim:'Claim pickup',request:'Request supplies',donate:'Add donation',revise:'Edit remaining need'})[type]+'</h2>'+
  (r?'<p>'+esc(r.name)+' · '+s.items[r.item]+'</p>':'<label>Supply<select name="item">'+s.items.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></label>')+
- (claim||req?'<label>'+(claim?'Volunteer':'Shelter')+' name<input required name="name" maxlength="48"></label>':'')+
+ (claim&&credentials['x-role']!=='volunteer'||req?'<label>'+(claim?'Volunteer':'Shelter')+' name<input required name="name" maxlength="48"></label>':'')+
  (claim?'<p>Reserve '+s.plan.find(x=>x.id===id).qty+' units</p>':'<label>'+(rev?'Total still needed, including reservations':'Quantity')+'<input required type="number" name="qty" min="'+(rev?0:1)+'" max="10000"></label>')+
  (req?'<label><input type="checkbox" name="urgent"> Urgent</label>':'')+
  '<div class="actions"><button class="primary">Save</button><button type="button" onclick="modal.close()">Cancel</button></div>'
@@ -45,3 +72,4 @@ function openForm(type,id){
 }
 sync();setInterval(()=>sync(),3500)
 </script></html>
+

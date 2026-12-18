@@ -1,0 +1,150 @@
+{
+  "Parameters": {
+    "Password": {
+      "Type": "String",
+      "NoEcho": true,
+      "MinLength": 16,
+      "AllowedPattern": "[A-Za-z0-9]{16,64}"
+    }
+  },
+  "Resources": {
+    "Board": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pk",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "pk",
+            "KeyType": "HASH"
+          }
+        ]
+      }
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "BoardAccess",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Board",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "App": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "nodejs22.x",
+        "Handler": "index.handler",
+        "Timeout": 12,
+        "Role": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "TABLE": {
+              "Ref": "Board"
+            },
+            "PASS": {
+              "Ref": "Password"
+            }
+          }
+        },
+        "Code": {
+          "ZipFile": "const items=['Blankets','Jackets','Sweaters']\nfunction seed(){\n return {version:0,stock:[100,24,0],delivered:[0,0,0],log:[],jobs:[],requests:[\n {name:'Yamuna Night Shelter',item:0,need:100,urgent:true},\n {name:'Kashmere Gate Centre',item:0,need:40,urgent:false},\n {name:'Sarai Winter Home',item:1,need:32,urgent:true}]}\n}\nfunction plan(s){\n const left=s.stock.slice()\n return s.requests.map((r,id)=>({...r,id})).sort((a,b)=>Number(b.urgent)-Number(a.urgent)||a.id-b.id)\n .map(r=>{\n const qty=Math.min(left[r.item],r.need)\n left[r.item]-=qty\n return {...r,qty}\n })\n}\nfunction change(old,a){\n const s=structuredClone(old)\n const check=(ok,msg='Invalid input')=>{if(!ok)throw Error(msg)}\n check(a.version===s.version,'The board changed. Review the latest quantities and retry.')\n const count=n=>Number.isInteger(n)&&n>0&&n<=10000\n const name=n=>typeof n==='string'&&n.trim()&&n.length<=48\n const add=(job,n)=>{if(n)s.jobs.push({...job,qty:n,id:s.version+1+'-'+s.jobs.length})}\n let note\n switch(a.type){\n case 'reset':return {...seed(),version:s.version+1}\n case 'donate':\n case 'request':\n check(Number.isInteger(a.item)&&items[a.item]&&count(a.qty))\n if(a.type==='donate'){\n s.stock[a.item]+=a.qty\n note='Depot received '+a.qty+' '+items[a.item]\n }else{\n check(name(a.name))\n s.requests.push({name:a.name.trim(),item:a.item,need:a.qty,urgent:!!a.urgent})\n note=a.name+' requested '+a.qty+' '+items[a.item]\n }\n break\n case 'claim':{\n const r=plan(s).find(r=>r.id===a.id)\n check(r&&r.qty&&name(a.name),'Pickup unavailable or volunteer missing')\n s.stock[r.item]-=r.qty\n s.requests[r.id].need-=r.qty\n add({target:r.id,owner:a.name},r.qty)\n note=a.name+' reserved '+r.qty+' for '+r.name\n break\n }\n case 'revise':{\n const r=s.requests[a.id]\n check(Number.isInteger(a.id)&&r&&(a.qty===0||count(a.qty)))\n let remaining=a.qty,extra=0\n for(const j of s.jobs.filter(j=>j.target===a.id)){\n const keep=Math.min(remaining,j.qty)\n let spare=j.qty-keep\n extra+=spare\n remaining-=keep\n j.qty=keep\n for(const t of plan(s)){\n if(!spare||t.id===a.id||t.item!==r.item||!t.need)continue\n const n=Math.min(t.need,spare)\n add({...j,target:t.id},n)\n s.requests[t.id].need-=n\n spare-=n\n }\n s.stock[r.item]+=spare\n }\n s.jobs=s.jobs.filter(j=>j.qty)\n r.need=remaining\n note=r.name+' now needs '+a.qty+'. '+extra+' released for redistribution.'\n break\n }\n case 'deliver':\n case 'cancel':{\n const i=s.jobs.findIndex(j=>j.id===a.id)\n check(i>=0,'Run already closed')\n const [j]=s.jobs.splice(i,1),r=s.requests[j.target]\n if(a.type==='deliver')s.delivered[r.item]+=j.qty\n else {r.need+=j.qty;s.stock[r.item]+=j.qty}\n note=j.owner+(a.type==='deliver'?' delivered ':' released ')+j.qty+' · '+r.name\n break\n }\n default:throw Error('Unknown action')\n }\n s.version++\n s.log=[note,...s.log].slice(0,20)\n return s\n}\n\nconst page=\"<!doctype html><html lang=\\\"en\\\"><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>WarmBridge · Delhi</title>\\n<style>\\n*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c35;font:15px/1.5 system-ui}header{background:white;border-bottom:1px solid #dedfd6}main,nav{width:min(1120px,92%);margin:auto}nav,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{padding:19px 0}strong{font-size:21px;letter-spacing:-1px}strong i{color:#e65930}button,input,select{font:inherit;border:1px solid #d9dfda;border-radius:10px;padding:10px 14px;background:white;color:inherit;max-width:100%}button{cursor:pointer;font-weight:650;font-size:14px}button:hover{filter:brightness(.93)}.primary{background:#154b40;color:white;border:none}.hot{background:#ffbc78;border:none;color:#342313}.hero{background:#103f36;color:white;border-radius:22px;padding:32px;margin:28px 0 18px;position:relative;overflow:hidden}.hero svg{position:absolute;right:0;bottom:0;width:42%;height:100%;pointer-events:none}.hero>div{position:relative}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-2px;margin:6px 0 18px}small,label{font-weight:650;font-size:12px;letter-spacing:.6px}.hero small{color:#ffcd9d}.stats,.grid{display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}article,section,dialog{background:white;border:1px solid #e0e3dc;border-radius:18px;padding:21px}article b{display:block;font-size:32px}article:nth-child(4){background:#def1e5}.grid{grid-template-columns:1.45fr 1fr;align-items:start;margin:20px 0}section{margin-bottom:16px}h2{margin:0 0 10px;letter-spacing:-.6px;font-size:20px}h3{font-size:16px;margin:6px 0}.entry{border-top:1px solid #e9ebe5;padding:16px 0}p{margin:5px 0;color:#526c65}.tag{background:#fff0df;color:#9c421d;padding:4px 8px;border-radius:6px}dialog{color:inherit;width:min(420px,94%)}dialog::backdrop{background:#09282088}label{display:block;margin:14px 0}input:not([type=checkbox]),select{display:block;width:100%;margin-top:6px}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#193d35;color:white;padding:14px;border-radius:12px;z-index:3}#notice:empty{display:none}button:disabled{opacity:.55;cursor:default}section{overflow-wrap:anywhere}@media(max-width:760px){.grid{display:block}.stats{grid-template-columns:1fr 1fr}.hero svg{display:none}.hero{padding:20px}article{padding:14px}}\\n</style>\\n<header><nav><strong><i>♥</i> WarmBridge</strong><div class=\\\"actions\\\"><small id=\\\"status\\\">Connecting…</small><button onclick=\\\"resetDemo()\\\">Reset demo</button></div></nav></header>\\n<main><div class=\\\"hero\\\"><svg viewBox=\\\"0 0 450 210\\\" aria-hidden=\\\"true\\\"><circle cx=\\\"322\\\" cy=\\\"95\\\" r=\\\"75\\\" fill=\\\"#ffbe7d\\\"/><path fill=\\\"#327968\\\" d=\\\"M0 190Q150 20 290 150T500 80V240H0\\\"/><path stroke=\\\"#e0f2d4\\\" stroke-width=\\\"6\\\" fill=\\\"none\\\" d=\\\"M45 165Q240 -75 435 165M45 165H435M125 165V91M185 165V55M245 165V46M305 165V58M365 165V96\\\"/><path fill=\\\"#1c594d\\\" d=\\\"M0 220Q170 142 280 184T480 150V240H0\\\"/></svg><div><small>DELHI  /  WINTER RELIEF  ·  DEMO DATA</small><h1>Dispatch board</h1><div class=\\\"actions\\\"><button class=\\\"hot\\\" onclick=\\\"openForm('donate')\\\">+ Add donation</button><button onclick=\\\"openForm('request')\\\">Request supplies</button></div></div></div>\\n<div id=\\\"board\\\">Loading shared inventory…</div></main>\\n<dialog id=\\\"modal\\\"><form id=\\\"edit\\\"></form></dialog><div role=\\\"status\\\" id=\\\"notice\\\"></div>\\n<script>\\nconst $=id=>document.getElementById(id),sum=a=>a.reduce((x,y)=>x+y,0),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')\\nlet s,timer,busy=false\\nfunction toast(x){$('notice').textContent=x;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',4500)}\\nfunction render(){\\n const reserved=id=>sum(s.jobs.filter(j=>j.target===id).map(j=>j.qty))\\n const stats=[['At depot',sum(s.stock)],['Reserved',sum(s.jobs.map(j=>j.qty))],['Unassigned need',sum(s.requests.map(r=>r.need))],['Delivered',sum(s.delivered)]]\\n $('board').innerHTML='<div class=\\\"stats\\\">'+stats.map(([k,v])=>'<article>'+k+'<b>'+v+'</b></article>').join('')+'</div><div class=\\\"grid\\\"><div><section><h2>Shelter queue</h2><p>Urgent requests first, then oldest first.</p>'+\\n s.plan.map(r=>'<div class=\\\"entry\\\"><div class=\\\"row\\\"><h3>'+esc(r.name)+'</h3>'+(r.urgent&&r.need?'<small class=\\\"tag\\\">URGENT</small>':'')+'</div><p>'+s.items[r.item]+' · '+r.need+' unassigned · '+reserved(r.id)+' reserved</p><div class=\\\"actions\\\">'+(r.qty?'<button class=\\\"primary\\\" onclick=\\\"openForm(\\\\'claim\\\\','+r.id+')\\\">Claim '+r.qty+'</button>':r.need?'Awaiting stock':reserved(r.id)?'Assigned':'Fulfilled')+'<button onclick=\\\"openForm(\\\\'revise\\\\','+r.id+')\\\">Edit need</button></div></div>').join('')+\\n '</section><section><h2>Activity</h2>'+s.log.map(x=>'<p class=\\\"entry\\\">'+esc(x)+'</p>').join('')+'</section></div><div><section><h2>Volunteer runs</h2>'+\\n (s.jobs.map(j=>'<div class=\\\"entry\\\"><b>'+esc(j.owner)+' → '+esc(s.requests[j.target].name)+'</b><p>'+j.qty+' '+s.items[s.requests[j.target].item]+'</p><div class=\\\"actions\\\"><button class=\\\"primary\\\" onclick=\\\"act(\\\\'deliver\\\\',\\\\''+j.id+'\\\\')\\\">Confirm delivery</button><button onclick=\\\"act(\\\\'cancel\\\\',\\\\''+j.id+'\\\\')\\\">Release</button></div></div>').join('')||'<p>Claim a pickup from the shelter queue to start a run.</p>')+\\n '</section><section><h2>Central depot</h2>'+s.items.map((x,i)=>'<div class=\\\"row entry\\\">'+x+'<b>'+s.stock[i]+'</b></div>').join('')+'</section></div></div>'\\n}\\nasync function sync(a){\\n try{\\n const res=await fetch('/api',a?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)}:{cache:'no-store'})\\n const data=await res.json()\\n if(!res.ok){toast(data.error||'Update failed');return sync()}\\n if(!s||data.version>s.version){s=data;render()}\\n $('status').textContent='● Connected · v'+s.version\\n if(a)toast(data.log[0]||'Demo restored')\\n }catch{$('status').textContent='Offline · retrying';toast('Cannot verify changes. Check connection.')}\\n}\\nfunction act(type,id){sync({type,id,version:s.version})}\\nfunction resetDemo(){if(s&&confirm('Reset the shared demo for all users?'))act('reset')}\\nfunction openForm(type,id){\\n if(!s)return\\n const version=s.version,r=s.requests[id],claim=type==='claim',req=type==='request',rev=type==='revise'\\n $('edit').innerHTML='<h2>'+({claim:'Claim pickup',request:'Request supplies',donate:'Add donation',revise:'Edit remaining need'})[type]+'</h2>'+\\n (r?'<p>'+esc(r.name)+' · '+s.items[r.item]+'</p>':'<label>Supply<select name=\\\"item\\\">'+s.items.map((x,i)=>'<option value=\\\"'+i+'\\\">'+x+'</option>').join('')+'</select></label>')+\\n (claim||req?'<label>'+(claim?'Volunteer':'Shelter')+' name<input required name=\\\"name\\\" maxlength=\\\"48\\\"></label>':'')+\\n (claim?'<p>Reserve '+s.plan.find(x=>x.id===id).qty+' units</p>':'<label>'+(rev?'Total still needed, including reservations':'Quantity')+'<input required type=\\\"number\\\" name=\\\"qty\\\" min=\\\"'+(rev?0:1)+'\\\" max=\\\"10000\\\"></label>')+\\n (req?'<label><input type=\\\"checkbox\\\" name=\\\"urgent\\\"> Urgent</label>':'')+\\n '<div class=\\\"actions\\\"><button class=\\\"primary\\\">Save</button><button type=\\\"button\\\" onclick=\\\"modal.close()\\\">Cancel</button></div>'\\n $('edit').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));$('modal').close();sync({...d,item:+d.item,qty:+d.qty,type,id,version})}\\n $('modal').showModal()\\n}\\nsync();setInterval(()=>sync(),3500)\\n</script></html>\\n\"\nconst {DynamoDBClient,GetItemCommand,PutItemCommand}=require('@aws-sdk/client-dynamodb')\nconst db=new DynamoDBClient({})\nexports.handler=async e=>{\n const headers={'cache-control':'no-store','content-type':'application/json'}\n if(e.headers.authorization!=='Basic '+Buffer.from('demo:'+process.env.PASS).toString('base64'))return {statusCode:401,headers:{'www-authenticate':'Basic realm=\"WarmBridge\"'},body:'Sign in'}\n if(e.rawPath==='/')return {statusCode:200,headers:{...headers,'content-type':'text/html; charset=utf-8'},body:page}\n const TableName=process.env.TABLE, Key={pk:{S:'board'}}\n try{\n const {Item}=await db.send(new GetItemCommand({TableName,Key,ConsistentRead:true}))\n let s=Item?JSON.parse(Item.data.S):seed()\n if(e.requestContext.http.method==='POST'){\n if(e.headers['content-type']!=='application/json'||e.body.length>4096)throw Error()\n const before=s.version\n s=change(s,JSON.parse(e.body))\n await db.send(new PutItemCommand({TableName,Item:{...Key,data:{S:JSON.stringify(s)},rev:{N:String(s.version)}},ConditionExpression:Item?'rev = :v':'attribute_not_exists(pk)',...(Item?{ExpressionAttributeValues:{':v':{N:String(before)}}}:{})}))\n }\n return {statusCode:200,headers,body:JSON.stringify({...s,plan:plan(s),items})}\n }catch{return {statusCode:409,headers,body:JSON.stringify({error:'Update failed. Refresh and check the board.'})}}\n}"
+        }
+      }
+    },
+    "Api": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {
+        "ProtocolType": "HTTP",
+        "Name": "WarmBridge",
+        "Target": {
+          "Fn::GetAtt": [
+            "App",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "Invoke": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Ref": "App"
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:aws:execute-api:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId"
+              },
+              ":",
+              {
+                "Ref": "Api"
+              },
+              "/*"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "Dashboard": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Api",
+          "ApiEndpoint"
+        ]
+      }
+    }
+  }
+}

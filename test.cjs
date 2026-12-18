@@ -1,0 +1,20 @@
+const {seed,change,plan}=require('./engine.cjs')
+const assert=require('node:assert/strict')
+let s=seed()
+function run(type,id,qty,extra={}){s=change(s,{version:s.version,type,id,qty,...extra})}
+const claim={type:'claim',name:'Priya',version:0,id:0}
+s=change(s,claim)
+assert.throws(()=>change(s,{...claim,name:'Aman'}))
+run('revise',0,60)
+assert.deepEqual(s.jobs.map(j=>j.qty),[60,40])
+const id=s.jobs[0].id
+run('deliver',id)
+assert.throws(()=>run('deliver',id))
+run('cancel',s.jobs[0].id)
+assert.equal(s.stock[0]+s.delivered[0],100)
+run('request',null,20,{item:0,name:'New',urgent:true})
+assert.equal(plan(s).find(r=>r.id===1).qty,20)
+run('donate',null,20,{item:0})
+assert.equal(plan(s).find(r=>r.id===1).qty,40)
+assert.throws(()=>run('donate',null,-1,{item:0}))
+console.log('Engine checks passed')
